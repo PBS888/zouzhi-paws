@@ -19,7 +19,8 @@ jobs:
           - os: macos-15-intel
             cpu: x86_64
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Allow for Apple Silicon runner queues. Bound each local build/test separately.
+    timeout-minutes: 60
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
@@ -30,8 +31,10 @@ jobs:
         with:
           dotnet-version: '10.0.302'
       - name: Build, sign, verify archive and launch on native macOS
+        timeout-minutes: 10
         run: python3 tools/mac.py ${{ matrix.cpu }}
       - name: Exercise the desktop UI with simulated input
+        timeout-minutes: 5
         run: python3 tools/mac.py ${{ matrix.cpu }} --proof
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
