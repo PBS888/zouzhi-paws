@@ -5,13 +5,16 @@ on:
     branches: [fix/mac-local-signing]
 permissions:
   contents: read
+concurrency:
+  group: mac-package-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   mac:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: macos-26
             cpu: arm64
           - os: macos-15-intel
             cpu: x86_64

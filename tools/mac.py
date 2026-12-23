@@ -47,7 +47,7 @@ def package(published, stage, arch, label):
     run("plutil", "-lint", contents / "Info.plist")
     # Seal nested native code first, then the finished bundle including its plist and resources.
     for binary in [mac / "ZouzhiTravel", *sorted(mac.glob("*.dylib"))]:
-        run("lipo", "-verify_arch", arch, binary)
+        run("lipo", binary, "-verify_arch", arch)
         binary.chmod(0o755)
         if binary.suffix == ".dylib":
             run("codesign", "--force", "--sign", "-", "--timestamp=none", binary)
