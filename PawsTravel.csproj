@@ -30,7 +30,14 @@
     <PackageReference Include="Avalonia.Win32" Version="12.1.2" Condition="'$(RuntimeIdentifier)'=='win-x64'"/>
     <PackageReference Include="Avalonia.Native" Version="12.1.2" Condition="'$(RuntimeIdentifier)'!='win-x64'"/>
   </ItemGroup>
-  <PropertyGroup Condition="'$(RuntimeIdentifier)'!='win-x64'"><DefineConstants>$(DefineConstants);PAW_MAC</DefineConstants></PropertyGroup>
+  <Choose>
+    <When Condition="'$(RuntimeIdentifier)'=='osx-arm64' or '$(RuntimeIdentifier)'=='osx-x64'">
+      <PropertyGroup>
+        <Version>1.0.6</Version>
+        <DefineConstants>$(DefineConstants);PAW_MAC</DefineConstants>
+      </PropertyGroup>
+    </When>
+  </Choose>
   <PropertyGroup Condition="'$(VerifyPublic)'=='true'"><DefineConstants>$(DefineConstants);PROOF</DefineConstants></PropertyGroup>
   <Target Name="CheckRuntime" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(RuntimeIdentifier)'!='win-x64' and '$(RuntimeIdentifier)'!='osx-x64' and '$(RuntimeIdentifier)'!='osx-arm64'"

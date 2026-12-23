@@ -1,0 +1,39 @@
+name: macOS package
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/mac-local-signing]
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            cpu: arm64
+          - os: macos-15-intel
+            cpu: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.302'
+      - name: Build, sign, verify archive and launch on native macOS
+        run: python3 tools/mac.py ${{ matrix.cpu }}
+      - name: Exercise the desktop UI with simulated input
+        run: python3 tools/mac.py ${{ matrix.cpu }} --proof
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: mac-${{ matrix.cpu }}
+          path: out/mac/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
