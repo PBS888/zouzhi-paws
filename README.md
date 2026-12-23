@@ -78,6 +78,6 @@ dotnet publish -c Release -r win-x64 --self-contained true -o out/win-x64
 
 ## 作者与许可
 
-**作者 · [pbs](https://github.com/PBS888)**
+**作者 · [pbs](https://github.com/PBS888)**　｜　[18224493028@163.com](mailto:18224493028@163.com)
 
 项目源码采用 [MIT 许可证](LICENSE)。走之旅行的品牌标识与在线相册照片由各自权利人保留权利。第三方依赖遵循各自许可，详见 [Avalonia 许可](docs/Avalonia-MIT.txt) 和各平台 NuGet 锁文件所列软件包。
