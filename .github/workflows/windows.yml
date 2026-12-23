@@ -1,0 +1,50 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.302'
+      - name: Build the Windows installer from locked dependencies
+        run: >
+          dotnet publish PawsTravel.csproj -c Release -r win-x64 --self-contained true
+          -p:RestoreLockedMode=true -p:VerifyPublic=false -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o out/win-x64
+      - name: Check installer metadata and record its hash
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content PawsTravel.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ }
+          $exe = Get-Item out/win-x64/ZouzhiTravel.exe
+          if (!$version -or $exe.VersionInfo.ProductName -ne 'ZouzhiTravel' -or $exe.VersionInfo.ProductVersion -ne $version) {
+            throw "Unexpected product name or version"
+          }
+          $installer = Rename-Item -LiteralPath $exe.FullName -NewName ZouzhiTravel-Setup-Windows-x64.exe -PassThru
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installer.FullName | Format-List
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-x64-unsigned
+          path: out/win-x64/ZouzhiTravel-Setup-Windows-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

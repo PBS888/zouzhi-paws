@@ -30,6 +30,17 @@ Windows x64 · macOS Apple Silicon / Intel · C# · .NET 10 · Avalonia
 
 [版本说明](https://github.com/PBS888/zouzhi-paws/releases/tag/v1.0.5) · [SHA-256 校验值](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/SHA256SUMS.txt) · [第三方许可声明](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ThirdPartyNotices.zip)
 
+**Windows 卸载**　从系统托盘退出桌宠，然后删除 `%LOCALAPPDATA%\Programs\ZouzhiTravel\ZouzhiTravel.exe`。如需一并清除偏好、统计和头像缓存，可另行删除 `%LOCALAPPDATA%\ZouzhiTravel`。请先备份需要保留的数据。
+
+## Code signing policy
+
+The Windows installer in v1.0.5 is **unsigned**. We are applying to the [SignPath Foundation](https://signpath.org/) for future Windows releases. No signing service has been granted yet.
+
+- **Author, reviewer and signing approver** — [pbs (@PBS888)](https://github.com/PBS888). Each signing request requires manual review and approval.
+- **Builds** — [GitHub Actions](https://github.com/PBS888/zouzhi-paws/actions/workflows/windows.yml) builds the Windows installer from this repository with locked dependencies. Only this project's own installer is in scope.
+- **Planned attribution upon acceptance** — Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+- **Privacy policy** — [Privacy and screen sharing](#隐私与屏幕分享). Keyboard animations and aggregate counts stay on the device. The app requests public configuration and photo resources from `www.zouzhi.world`. These requests expose the IP address to the server. No typing data is sent.
+
 ## 和小同事过一天
 
 - **早上选个搭子**　点桌宠，按名字搜索或翻页换宠。内置 24 位小同事的名单，可以从公开相册随机换头像，也可以每天零点自动换一张。
