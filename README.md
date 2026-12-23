@@ -1,0 +1,83 @@
+<div align="center">
+
+# 走之神兽桌宠键盘 · Zouzhi Paws
+
+**认真上班，也认真出发。**
+
+<img src="docs/buli.png" alt="不梨坐在迷你键盘前" width="240"> <img src="docs/panda.png" alt="戴着雪花徽章的 panda" width="240">
+
+Windows x64 · macOS Apple Silicon / Intel · C# · .NET 10 · Avalonia
+
+[认识走之旅行](https://www.zouzhi.world/aboutus) · [逛逛神兽相册](https://www.zouzhi.world/general/company-pets/public/) · [从源码运行](#从源码运行) · [MIT](LICENSE)
+
+</div>
+
+打开桌宠，田螺就坐在任务栏上方。你敲键盘，它跟着拍爪子。你停下来想事情，它也慢慢打起盹。等今天的工作收尾，还能把一起敲过的键数做成一张旅行明信片。
+
+## 和小同事过一天
+
+- **早上选个搭子**　点桌宠，按名字搜索或翻页换宠。内置 24 位小同事的名单，可以从公开相册随机换头像，也可以每天零点自动换一张。
+- **工作时一起敲键盘**　对应键帽短暂亮起。拖动桌宠就能换位置，开会时可在托盘选择「演示隐身」或关闭单键亮灯。
+- **休息时摸摸头**　给它喂条小鱼干，给自己设个喝水提醒。怕误触时打开「锁定防误触」，在托盘里可以解除。
+- **下班时寄张明信片**　选择保存 PNG 或复制图片，分享给今天一起忙碌的人。所有数字按本地自然日计算，「攒旅费」是趣味文案，不涉及资金或兑换。
+
+| 今日敲击 | 旅行主题 | 随身小物 |
+| ---: | --- | --- |
+| 出发 | 川西雪山 | 冰晶徽章 |
+| 1,000 | 新疆阿勒泰 | 小草帽 |
+| 3,000 | 云南洱海 | 胶片相机 |
+| 8,000 | 海岛落日 | 落日墨镜 |
+
+## 关于走之旅行
+
+[走之旅行](https://www.zouzhi.world/aboutus)为喜欢结伴出发的年轻人设计旅行路线。去一个地方，除了看沿途的风景，也可以走进当地人的日常。比如在祁连山脚下，和牧民聊聊天，尝一碗自家酿的酸奶。路上刚认识的同行者，也许就成了下一次相约出发的朋友。
+
+这款桌宠把走之的毛茸茸小同事和旅途中的风景带到电脑旁。还没空出发的日子，也可以先来[公开相册](https://www.zouzhi.world/general/company-pets/public/)认识它们。
+
+## 从源码运行
+
+安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)，在对应平台的桌面环境中执行以下命令。首次构建需联网还原 NuGet 依赖。
+
+```sh
+git clone https://github.com/PBS888/zouzhi-paws.git
+cd zouzhi-paws
+dotnet build -c Release
+dotnet run -c Release --no-build
+```
+
+首次启动请阅读隐私说明，选择「同意并开启」。macOS 如需授权，请在「系统设置 → 隐私与安全性 → 输入监控」中允许相应程序，然后重启桌宠。如果窗口移到了屏幕外，可在托盘选择「复位到主屏右下角」。
+
+源码版不打包真实相册照片。第一次离线打开时使用插画，联网选宠后可加载公开头像，后续可使用本机缓存。相册、活动和更新依赖站点可用性，网络中断不影响本地陪伴。
+
+## 隐私与屏幕分享
+
+- 开启陪伴后，系统级键盘事件在本机驱动动画。物理位置用于短暂点亮键帽，统计只保留当日总数、摸摸次数和四个区域的合计。程序不将按键转换成输入文本，不记录按键序列，不读取剪贴板或窗口标题。
+- **旁人能从亮灯位置看到你按了哪个键。** 共享屏幕或输入敏感信息前，建议在托盘暂停陪伴或关闭单键亮灯。演示隐身会隐藏窗口。
+- 无需登录。程序会向 `www.zouzhi.world` 请求公开版本、活动、名单及相册资源，站点可见常规网络请求信息（如 IP）。敲击数据不随请求发送。复制明信片只会在你点击时向剪贴板写入图片。
+- 设置、当日合计和缩略图保存在系统本地应用数据目录的 `ZouzhiTravel` 文件夹。源码运行与同名安装版共用配置，调试前请先退出已运行的版本。
+
+## 开发与自测
+
+[Desktop/](Desktop/) 负责窗口、键盘映射与绘制。[Travel.cs](Travel.cs) 处理本地换日和里程碑，[Avatars.cs](Avatars.cs) 负责头像轮换，[Postcard.cs](Postcard.cs) 生成明信片。[site.json](site.json) 指定公开站点，内置名单和活动样例在 [web/](web/) 中。
+
+在有桌面会话的 Windows x64 上运行以下 PowerShell 命令。测试版使用模拟事件、合成图片和临时目录，不会开启全局键盘监听。结果与渲染预览写入 `out/proof/`。
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true -p:VerifyPublic=true -o out/proof
+if ($LASTEXITCODE) { throw "测试版构建失败" }
+$test = Start-Process ./out/proof/ZouzhiTravel.exe -PassThru -Wait
+Get-Content ./out/proof/result.txt
+if ($test.ExitCode) { throw "桌宠自测失败" }
+```
+
+可选参数 `--live-album` 会额外联网验证田螺的两张公开缩略图。普通构建不包含测试入口。按目标架构构建本地运行目录时，将下方的 `win-x64` 换成 `osx-arm64` 或 `osx-x64` 即可。
+
+```sh
+dotnet publish -c Release -r win-x64 --self-contained true -o out/win-x64
+```
+
+## 作者与许可
+
+**作者 · [pbs](https://github.com/PBS888)**
+
+项目源码采用 [MIT 许可证](LICENSE)。走之旅行的品牌标识与在线相册照片由各自权利人保留权利。第三方依赖遵循各自许可，详见 [Avalonia 许可](docs/Avalonia-MIT.txt) 和各平台 NuGet 锁文件所列软件包。

@@ -1,0 +1,16 @@
+bin/
+obj/
+out/
+artifacts/
+web/photos/
+.vs/
+.idea/
+.DS_Store
+*.user
+*.log
+*.zip
+*.exe
+*.pfx
+*.key
+.env*
+__pycache__/
