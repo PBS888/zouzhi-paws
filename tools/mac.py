@@ -20,7 +20,7 @@ def verify(app):
     run("codesign", "-dv", "--verbose=2", app)
 
 
-def package(published, stage, arch, label):
+def package(published, stage, arch, label, version):
     app = stage / "ZouzhiTravel.app"
     contents = app / "Contents"
     resources = contents / "Resources"
@@ -28,7 +28,9 @@ def package(published, stage, arch, label):
     mac = contents / "MacOS"
     mac.mkdir()
     for source in published.iterdir():
-        if source.is_file() and (source.suffix in (".json", ".dll", ".dylib") or source.name == "ZouzhiTravel"):
+        if source.suffix in (".json", ".dll"):
+            raise ValueError(f"Managed file not bundled into app host: {source.name}")
+        if source.is_file() and (source.suffix == ".dylib" or source.name == "ZouzhiTravel"):
             shutil.copy2(source, mac / source.name)
     shutil.copyfile("app.icns", resources / "app.icns")
     url = "https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ThirdPartyNotices.zip"
@@ -37,7 +39,6 @@ def package(published, stage, arch, label):
     if hashlib.sha256(notices).hexdigest() != "56bd4bfa72f49b70f9132ba7c4b91d5a26d223fe10d15354d8706009c4c45562":
         raise ValueError("Unexpected dependency notices")
     (resources / "ThirdPartyNotices.zip").write_bytes(notices)
-    version = plist_version(published)
     info = dict(CFBundleName="ZouzhiTravel", CFBundleDisplayName="走之神兽桌宠键盘",
                 CFBundleExecutable="ZouzhiTravel", CFBundleIdentifier="world.zouzhi.travel.paws",
                 CFBundlePackageType="APPL", CFBundleIconFile="app.icns", LSUIElement=True,
@@ -73,12 +74,6 @@ def package(published, stage, arch, label):
     print(hashlib.sha256(archive.read_bytes()).hexdigest(), archive.name)
 
 
-def plist_version(published):
-    import json
-    deps = json.loads((published / "ZouzhiTravel.deps.json").read_bytes())
-    return next(k.split("/")[1] for k in deps["libraries"] if k.startswith("ZouzhiTravel/"))
-
-
 def main():
     os.chdir(Path(__file__).resolve().parents[1])
     arch = sys.argv[1]
@@ -91,7 +86,8 @@ def main():
         published = stage / "published"
         run("dotnet", "publish", "PawsTravel.csproj", "-c", "Release", "-r", rid,
             "--self-contained", "true", "-p:RestoreLockedMode=true",
-            f"-p:VerifyPublic={str(proof).lower()}", "-o", published)
+            f"-p:VerifyPublic={str(proof).lower()}", f"-p:PublishSingleFile={str(not proof).lower()}",
+            "-p:IncludeNativeLibrariesForSelfExtract=false", "-o", published)
         if proof:
             try:
                 run(published / "ZouzhiTravel", timeout=120)
@@ -102,7 +98,9 @@ def main():
             if not result.read_text().startswith("PASS:"):
                 raise RuntimeError("Desktop verification incomplete")
         else:
-            package(published, stage, arch, label)
+            version = subprocess.check_output(["dotnet", "msbuild", "PawsTravel.csproj", "-nologo",
+                                               f"-p:RuntimeIdentifier={rid}", "-getProperty:Version"], text=True).strip()
+            package(published, stage, arch, label, version)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@
     <RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode>true</RestoreLockedMode>
-    <EnableSingleFileAnalyzer Condition="'$(RuntimeIdentifier)'=='win-x64'">true</EnableSingleFileAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <Deterministic>true</Deterministic>
     <Authors>pbs</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
