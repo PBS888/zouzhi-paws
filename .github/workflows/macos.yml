@@ -2,7 +2,7 @@ name: macOS package
 on:
   workflow_dispatch:
   push:
-    branches: [fix/mac-local-signing]
+    branches: [verify/mac15-arm64]
 permissions:
   contents: read
 concurrency:
@@ -14,10 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-26
+          - os: macos-15
             cpu: arm64
-          - os: macos-15-intel
-            cpu: x86_64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
