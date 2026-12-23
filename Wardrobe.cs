@@ -86,8 +86,8 @@ internal sealed partial class Companion
         var notes=new CheckBox{Content="旅行寄语 · 连续敲击一小时或傍晚轻提醒",IsChecked=settings.TravelNotes,Foreground=Brush.Parse("#405945")};
         notes.IsCheckedChanged+=(_,_)=>{settings.TravelNotes=notes.IsChecked==true;started=last=0;Save();if(!settings.TravelNotes&&links){links=false;art.Bubble=null;art.InvalidateVisual();}};
         body.Children.Add(notes);
-        var favorites=new CheckBox{Content="汇总今天的常用分区（仅本机）",IsChecked=!settings.PauseFavorites,Foreground=Brush.Parse("#405945")};
-        favorites.IsCheckedChanged+=(_,_)=>{settings.PauseFavorites=favorites.IsChecked!=true;Save();};
+        var favorites=new CheckBox{Content="显示常用键（仅本次运行，随亮灯统计）",IsChecked=!settings.PauseFavorites,Foreground=Brush.Parse("#405945")};
+        favorites.IsCheckedChanged+=(_,_)=>{settings.PauseFavorites=favorites.IsChecked!=true;ShowTotals();Save();};
         body.Children.Add(favorites);
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,Spacing=7};
         buttons.Children.Add(Pill("公开相册",OpenAlbum));

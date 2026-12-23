@@ -53,7 +53,7 @@ public sealed class Paws : Application
         var w=new Window{Title="走之旅行 · 安装桌宠",Width=426,SizeToContent=SizeToContent.Height,
             WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=Brush.Parse("#FFF9EF"),Content=panel};
         panel.Children.Add(new TextBlock{Text="让小伙伴陪你攒旅费",FontSize=24,FontWeight=FontWeight.Bold,Foreground=Brush.Parse("#295343")});
-        var msg=new TextBlock{Text="免费使用  /  免登录  /  无需管理员权限\n\n开启后对应键帽短暂亮起，旁人可见，可在托盘关闭单键亮灯。统计仅保留当天分区合计。不会采集输入内容，旅行明信片由你决定是否分享。\n\n更新前请先退出旧版本。",TextWrapping=TextWrapping.Wrap,Foreground=Brush.Parse("#514839")};
+        var msg=new TextBlock{Text="免费使用  /  免登录  /  无需管理员权限\n\n开启后对应键帽短暂亮起，旁人可见，可在托盘关闭单键亮灯。常用键只在本次运行内按亮灯次数汇总，不落盘。不会采集输入内容，旅行明信片由你决定是否分享。\n\n更新前请先退出旧版本。",TextWrapping=TextWrapping.Wrap,Foreground=Brush.Parse("#514839")};
         panel.Children.Add(msg);
         var button=new Button{Content="安装到当前用户并打开",Padding=new Thickness(18,10),CornerRadius=new CornerRadius(18),Background=Brush.Parse("#305841"),Foreground=Brushes.White};
         button.Click+=(_,_)=>{

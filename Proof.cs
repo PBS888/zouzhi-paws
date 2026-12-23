@@ -94,7 +94,7 @@ internal static class Proof
                 }
                 await pet.Verify(dest,path);
             }
-            File.WriteAllText(Path.Combine(dest,"result.txt"),"PASS: 104 keycaps, round portraits, aspect fit, 24 pets, 4 pages, Tianluo default, search, daily avatars, offline swap, cancellation, 4 zones, midnight, restart, recovery, 3 unlocks, code, cards, preview, controls, sanitized feed, offline, version, rest hints.");
+            File.WriteAllText(Path.Combine(dest,"result.txt"),"PASS: favorite key, 104 keycaps, round portraits, aspect fit, 24 pets, 4 pages, Tianluo default, search, daily avatars, offline swap, cancellation, 4 zones, midnight, restart, recovery, 3 unlocks, code, cards, preview, controls, sanitized feed, offline, version, rest hints.");
             d.Shutdown(0);
         }catch(Exception ex){File.WriteAllText(Path.Combine(dest,"result.txt"),ex.ToString());d.Shutdown(1);}
     }
@@ -198,6 +198,32 @@ internal sealed partial class Companion
             using var bmp=new RenderTargetBitmap(new((int)control.Bounds.Width*scale,(int)control.Bounds.Height*scale),new(96*scale,96*scale));
             bmp.Render(control);bmp.Save(Path.Combine(dest,file+".png"),new PngBitmapEncoderOptions());
         }
+        // Synthetic preview only. All frames use the same drawing code as the desktop.
+        if(Environment.GetCommandLineArgs().Contains("--demo"))
+        {
+            var demo = new Portrait{TopSpace=48,PetName="不梨",Skin=0};
+            demo.Measure(new Size(260,240)); demo.Arrange(new Rect(0,0,260,240));
+            (Zone zone, int cap)[] pattern =
+            [
+                (Zone.Left,32),(Zone.Right,36),(Zone.Left,18),(Zone.Right,24),
+                (Zone.Space,57),(Zone.Left,31),(Zone.Right,37),(Zone.Left,20),
+                (Zone.Right,23),(Zone.Left,33),(Zone.Right,38),(Zone.Enter,28)
+            ];
+            for(int frame=0; frame<100; frame++)
+            {
+                long time = 2000 + frame*50;
+                int tick = frame-4;
+                demo.Override=time;
+                if(tick>=0 && tick<72 && tick%4==0)
+                {
+                    var hit = pattern[(tick/4)%pattern.Length];
+                    demo.State.Tap(new(hit.zone,true),time);
+                    demo.Light(Keybed.Windows(hit.cap));
+                }
+                if(frame==78) demo.Pat();
+                Image(demo,$"preview-{frame:D3}",2);
+            }
+        }
         Assert(pets.Count>=6 && pets.All(PublicFiles.Valid),"offline");
         var caps = Keybed.Caps;
         if (caps.Length != 104 || caps.Select(c=>c.Bounds).Distinct().Count()!=104) throw new Exception("geometry");
@@ -258,16 +284,26 @@ internal sealed partial class Companion
         await album.Cache(all[0],default);
         transport.Offline=true;
         Assert(File.Exists(Path.Combine(path,all[0].photo)) && album.Offline<List<Pet>>("pets.json",PublicFiles.Roster).SequenceEqual(pets),"cache");
-        var test=new FakeTime();clock=test;CheckCalendar();
+        var test=new FakeTime();clock=test;
+        test.now=test.now.AddDays(-1);CheckCalendar(); // isolate the earlier keycap paint test
+        test.now=test.now.AddDays(1);CheckCalendar();
         foreach(Zone z in Enum.GetValues<Zone>()){OnBeat(new(z,true));OnBeat(new(z,false));}
-        Assert(book.knocks==4 && book.zones.All(x=>x==1),"four zones");
+        Assert(book.knocks==4,"four zones");
+        Flash(Keybed.Windows(30)); Flash(Keybed.Mac(0)); Flash(Keybed.Windows(31)); Flash(default);
+        Assert(FavoriteKey=="A · 2 次","physical key across layouts");
+        settings.PauseFavorites=true; Flash(Keybed.Windows(30));
+        Assert(FavoriteKey=="已关闭","paused");
+        settings.PauseFavorites=false; settings.HideKeyLight=true; Flash(Keybed.Windows(30));
+        settings.HideKeyLight=false;
+        Assert(FavoriteKey=="A · 2 次","hidden key");
+        Assert(!JsonSerializer.Serialize(book).Contains("zones") && !JsonSerializer.Serialize(book).Contains("lights"),"totals only");
         album.Write("day.json",JsonSerializer.SerializeToUtf8Bytes(book));
         book=album.Read("day.json",new Daybook());
         Assert(!book.Advance(test.now) && book.knocks==4,"same day restart");
         test.now=test.now.AddSeconds(1);CheckCalendar();
-        Assert(book.knocks==0 && book.zones.Sum()==0 && book.activeDate.Day==24,"midnight");
+        Assert(book.knocks==0 && FavoriteKey=="暂无" && book.activeDate.Day==24,"midnight");
         OnBeat(new(Zone.Space,true));test.now=test.now.AddHours(8);CheckCalendar();Assert(book.knocks==1,"8am");
-        test.now=test.now.AddDays(1);OnBeat(new(Zone.Left,true));Assert(book.knocks==1 && book.zones[0]==1,"wake");
+        test.now=test.now.AddDays(1);Flash(Keybed.Windows(57));OnBeat(new(Zone.Space,true));Assert(book.knocks==1 && FavoriteKey=="空格 · 1 次","wake");
         test.now=test.now.AddDays(1);CheckCalendar();Assert(!book.Advance(test.now),"restart");
         Select(pets[0]);
         foreach(int tier in new[]{0,1,2,3})

@@ -70,6 +70,7 @@ internal sealed partial class Companion : IDisposable
             settings.HideKeyLight = !settings.HideKeyLight;
             lamp.Header = settings.HideKeyLight ? "开启单键亮灯" : "关闭单键亮灯";
             art.Light(default);
+            ShowTotals();
             Save();
         };
         hide = new NativeMenuItem("演示隐身"); menu.Add(hide);

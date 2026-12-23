@@ -26,20 +26,18 @@ internal sealed class Daybook
     public DateOnly activeDate {get;set;}
     public int knocks {get;set;}
     public int pats {get;set;}
-    public int[] zones {get;set;}=new int[4];
     public bool evening {get;set;}
     internal bool Advance(DateTimeOffset now)
     {
         var date=LocalDay.GetLocalDateKey(now);
         if(date==activeDate)return false;
         activeDate=date;
-        knocks=pats=0;zones=new int[4];evening=false;
+        knocks=pats=0;evening=false;
         return true;
     }
-    internal int Count(DateTimeOffset now,Zone zone,bool include)
+    internal int Count(DateTimeOffset now)
     {
         Advance(now);
-        if(include)zones[(int)zone]++;
         int old=Travel.Tier(knocks++);
         return Travel.Tier(knocks)>old?old+1:0;
     }
@@ -47,7 +45,7 @@ internal sealed class Daybook
 
 internal sealed partial class Companion
 {
-    const string PublicNotice=Notice+"。\n\n开启后，按键位置仅用于本地短暂亮灯，旁人可见，托盘可关闭单键亮灯。不会读取输入文字、窗口标题或剪贴板内容。只在本机保留当日分区和总次数，午夜自动换日。复制明信片仅写入图片。\n\n免登录。启动时读取公开版本与活动配置，开启后读取公开名单及相册，按神兽缓存当前和备用缩略图。联网请求会向站点暴露 IP，不附加统计或账号信息。可随时在托盘暂停。\n\nmacOS 请在系统设置的隐私与安全性中允许输入监控，系统要求时再开启辅助功能。";
+    const string PublicNotice=Notice+"。\n\n开启后，按键位置用于本地短暂亮灯和常用键显示，旁人可见，托盘可关闭单键亮灯。不会读取输入文字、窗口标题或剪贴板内容。常用键仅汇总本次运行的键帽亮灯次数，不保存顺序，不写入磁盘，可在旅行装扮关闭。只保存当日敲击和摸摸总次数，午夜自动换日。复制明信片仅写入图片。\n\n免登录。启动时读取公开版本与活动配置，开启后读取公开名单及相册，按神兽缓存当前和备用缩略图。联网请求会向站点暴露 IP，不附加统计或账号信息。可随时在托盘暂停。\n\nmacOS 请在系统设置的隐私与安全性中允许输入监控，系统要求时再开启辅助功能。";
     PublicFiles album=null!;
     Daybook book=null!;
     List<Pet> pets=[];
@@ -63,7 +61,11 @@ internal sealed partial class Companion
     readonly DispatcherTimer refresh=new(){Interval=TimeSpan.FromMinutes(10)};
     TimeProvider clock=TimeProvider.System;
     TextBlock? favoriteLabel;
-    static readonly string[] regions=["左区","右区","空格区","功能区"];
+    // Only tally displayed keycap artwork. No raw events or key identities in Daybook.
+    readonly int[] lights = new int[Keybed.Caps.Length];
+    int mostLit = -1;
+    string FavoriteKey => settings.PauseFavorites || settings.HideKeyLight ? "已关闭"
+        : mostLit < 0 ? "暂无" : $"{Keybed.Caps[mostLit].Name} · {lights[mostLit]:N0} 次";
     bool GiftOpen=>settings.Gift==campaign.id;
     bool CanWear(int i)=>i==4?GiftOpen:i>=0 && i<=Travel.Tier(book.knocks);
 
@@ -80,7 +82,7 @@ internal sealed partial class Companion
         pets=DefaultFirst(album.Offline<List<Pet>>("pets.json",PublicFiles.Roster));
         campaign=album.Offline<Campaign>("campaign.json",PublicFiles.Offer);
         book=album.Read("day.json",new Daybook());
-        if(book.zones is not {Length:4} || book.knocks<0 || book.zones.Any(x=>x<0))book=new();
+        if(book.knocks<0 || book.pats<0)book=new();
         total=Add("",()=>{});total.IsEnabled=false;
         Add("切换神兽",Pick);
         SetupAvatars();
@@ -165,6 +167,7 @@ internal sealed partial class Companion
         var now=clock.GetLocalNow();
         if(book.Advance(now))
         {
+            Array.Clear(lights); mostLit = -1;
             dirty=true;
             if(!CanWear(settings.Destination)){settings.Destination=0;Save();}
             started=last=0;
@@ -183,9 +186,7 @@ internal sealed partial class Companion
         var line=$"今日敲击 {book.knocks:N0} 次";
         if(total.Header!=line)total.Header=line;
         if(favoriteLabel==null)return;
-        var max=book.zones.Max();
-        var name=max==0?"暂无":book.zones.Count(x=>x==max)>1?"并列":regions[Array.IndexOf(book.zones,max)];
-        favoriteLabel.Text=line+"   ·   常用 "+name+(max>0?$" {max:N0}":"");
+        favoriteLabel.Text = line + "   ·   常用键 " + FavoriteKey;
     }
     Control FavoriteBar()
     {
@@ -202,7 +203,19 @@ internal sealed partial class Companion
     long started,last;
     void Flash(Rect cap)
     {
-        if(art.Running && !closed && !settings.HideKeyLight)art.Light(cap);
+        if(!art.Running || closed || settings.HideKeyLight) return;
+        art.Light(cap);
+        if(settings.PauseFavorites || cap == default) return;
+        CheckDate();
+        for(int i = 0; i < Keybed.Caps.Length; i++)
+        {
+            if(Keybed.Caps[i].Bounds != cap) continue;
+            lights[i]++;
+            // Resolve ties by fixed layout order, independent of typing order.
+            if(mostLit < 0 || lights[i] > lights[mostLit] ||
+               (lights[i] == lights[mostLit] && i < mostLit)) mostLit = i;
+            break;
+        }
     }
     void OnBeat(Beat beat)
     {
@@ -210,7 +223,7 @@ internal sealed partial class Companion
         art.Tap(beat);
         if(!beat.Down)return;
         var now=CheckDate();
-        var tier=book.Count(now,beat.Zone,!settings.PauseFavorites);dirty=true;
+        var tier=book.Count(now);dirty=true;
         if(favoriteLabel!=null || book.knocks%10==1)ShowTotals();
         if(trip!=null && (tier>0 || book.knocks%10==0))refreshTrip?.Invoke();
         if(tier>0)

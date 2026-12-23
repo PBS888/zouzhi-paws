@@ -4,11 +4,13 @@
 
 **认真上班，也认真出发。**
 
-<img src="docs/buli.png" alt="不梨坐在迷你键盘前" width="240"> <img src="docs/panda.png" alt="戴着雪花徽章的 panda" width="240">
+[查看 24 只真实神兽相册](https://www.zouzhi.world/general/company-pets/public/)　·　[走之旅行官网](https://www.zouzhi.world/)
+
+<img src="docs/typing.gif" alt="不梨跟着敲键盘，左右爪轮流点亮键帽，摸摸头还会冒出爱心" width="330">
 
 Windows x64 · macOS Apple Silicon / Intel · C# · .NET 10 · Avalonia
 
-[下载安装](#下载安装) · [认识走之旅行](https://www.zouzhi.world/aboutus) · [逛逛神兽相册](https://www.zouzhi.world/general/company-pets/public/) · [从源码运行](#从源码运行) · [MIT](LICENSE)
+[下载安装](#下载安装) · [从源码运行](#从源码运行) · [MIT](LICENSE)
 
 </div>
 
@@ -78,7 +80,8 @@ dotnet run -c Release --no-build
 
 ## 隐私与屏幕分享
 
-- 开启陪伴后，系统级键盘事件在本机驱动动画。物理位置用于短暂点亮键帽，统计只保留当日总数、摸摸次数和四个区域的合计。程序不将按键转换成输入文本，不记录按键序列，不读取剪贴板或窗口标题。
+- 开启陪伴后，系统级键盘事件在本机驱动动画。物理位置用于短暂点亮键帽。程序不将按键转换成输入文本，不记录按键序列，不读取剪贴板或窗口标题。
+- 主分支的「常用键」展示本次运行中亮灯次数最多的键帽，例如「空格」。只在内存里汇总亮灯次数，午夜或退出后清除，可在「旅行装扮与福利口令」关闭。只把当日敲击和摸摸总次数写入统计文件。已发布的 Windows 1.0.5 和 macOS 1.0.6 仍按四个区域汇总。
 - **旁人能从亮灯位置看到你按了哪个键。** 共享屏幕或输入敏感信息前，建议在托盘暂停陪伴或关闭单键亮灯。演示隐身会隐藏窗口。
 - 无需登录。程序会向 `www.zouzhi.world` 请求公开版本、活动、名单及相册资源，站点可见常规网络请求信息（如 IP）。敲击数据不随请求发送。复制明信片只会在你点击时向剪贴板写入图片。
 - 设置、当日合计和缩略图保存在系统本地应用数据目录的 `ZouzhiTravel` 文件夹。源码运行与同名安装版共用配置，调试前请先退出已运行的版本。
