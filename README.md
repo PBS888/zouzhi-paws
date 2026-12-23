@@ -8,11 +8,27 @@
 
 Windows x64 · macOS Apple Silicon / Intel · C# · .NET 10 · Avalonia
 
-[认识走之旅行](https://www.zouzhi.world/aboutus) · [逛逛神兽相册](https://www.zouzhi.world/general/company-pets/public/) · [从源码运行](#从源码运行) · [MIT](LICENSE)
+[下载安装](#下载-105) · [认识走之旅行](https://www.zouzhi.world/aboutus) · [逛逛神兽相册](https://www.zouzhi.world/general/company-pets/public/) · [从源码运行](#从源码运行) · [MIT](LICENSE)
 
 </div>
 
 打开桌宠，田螺就坐在任务栏上方。你敲键盘，它跟着拍爪子。你停下来想事情，它也慢慢打起盹。等今天的工作收尾，还能把一起敲过的键数做成一张旅行明信片。
+
+## 下载 1.0.5
+
+按电脑型号选择一份安装包即可，免登录，无需另装 .NET。GitHub 版首次离线打开时显示插画，联网后可从公开相册加载神兽头像。
+
+| 系统 | 下载 | 安装方式 |
+| --- | --- | --- |
+| Windows 10 / 11 · x64 | [下载 Windows 安装包](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-Setup-Windows-x64.exe) | 运行 EXE，选择「安装到当前用户并打开」 |
+| macOS · Apple 芯片（M 系列） | [下载 Mac Apple Silicon 版](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-macOS-AppleSilicon.zip) | 解压后将应用拖入「应用程序」 |
+| macOS · Intel 处理器 | [下载 Mac Intel 版](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-macOS-Intel.zip) | 解压后将应用拖入「应用程序」 |
+
+不确定 Mac 用哪一版？打开苹果菜单 →「关于本机」，查看「芯片」或「处理器」。
+
+> 本版尚未签名，macOS 版未公证、未完成真机安装验证。系统可能提示风险或阻止启动，请勿关闭系统防护。首次开启桌宠前，请阅读[隐私说明](#隐私与屏幕分享)。
+
+[版本说明](https://github.com/PBS888/zouzhi-paws/releases/tag/v1.0.5) · [SHA-256 校验值](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/SHA256SUMS.txt) · [第三方许可声明](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ThirdPartyNotices.zip)
 
 ## 和小同事过一天
 
