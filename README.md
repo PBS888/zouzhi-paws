@@ -8,27 +8,27 @@
 
 Windows x64 · macOS Apple Silicon / Intel · C# · .NET 10 · Avalonia
 
-[下载安装](#下载-105) · [认识走之旅行](https://www.zouzhi.world/aboutus) · [逛逛神兽相册](https://www.zouzhi.world/general/company-pets/public/) · [从源码运行](#从源码运行) · [MIT](LICENSE)
+[下载安装](#下载安装) · [认识走之旅行](https://www.zouzhi.world/aboutus) · [逛逛神兽相册](https://www.zouzhi.world/general/company-pets/public/) · [从源码运行](#从源码运行) · [MIT](LICENSE)
 
 </div>
 
 打开桌宠，田螺就坐在任务栏上方。你敲键盘，它跟着拍爪子。你停下来想事情，它也慢慢打起盹。等今天的工作收尾，还能把一起敲过的键数做成一张旅行明信片。
 
-## 下载 1.0.5
+## 下载安装
 
-按电脑型号选择一份安装包即可，免登录，无需另装 .NET。GitHub 版首次离线打开时显示插画，联网后可从公开相册加载神兽头像。
+按电脑型号选择一份即可。首次离线打开时显示插画，联网后可加载神兽照片。
 
 | 系统 | 下载 | 安装方式 |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [下载 Windows 安装包](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-Setup-Windows-x64.exe) | 运行 EXE，选择「安装到当前用户并打开」 |
-| macOS · Apple 芯片（M 系列） | [下载 Mac Apple Silicon 版](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-macOS-AppleSilicon.zip) | 解压后将应用拖入「应用程序」 |
-| macOS · Intel 处理器 | [下载 Mac Intel 版](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-macOS-Intel.zip) | 解压后将应用拖入「应用程序」 |
+| Windows 10 / 11 · x64 | [Windows 1.0.5](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ZouzhiTravel-Setup-Windows-x64.exe) | 运行 EXE，选择「安装到当前用户并打开」 |
+| macOS · Apple 芯片（M 系列） | [Apple Silicon 1.0.6](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.6/ZouzhiTravel-1.0.6-macOS-AppleSilicon.zip) | 退出旧版，解压后将应用拖到「应用程序」 |
+| macOS · Intel 处理器 | [Intel 1.0.6](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.6/ZouzhiTravel-1.0.6-macOS-Intel.zip) | 退出旧版，解压后将应用拖到「应用程序」 |
 
-不确定 Mac 用哪一版？打开苹果菜单 →「关于本机」，查看「芯片」或「处理器」。
+不确定 Mac 用哪一版？打开苹果菜单 →「关于本机」，查看「芯片」或「处理器」。如果曾下载 1.0.5 的 Mac 版，请改用 1.0.6。
 
-> 本版尚未签名，macOS 版未公证、未完成真机安装验证。系统可能提示风险或阻止启动，请勿关闭系统防护。首次开启桌宠前，请阅读[隐私说明](#隐私与屏幕分享)。
+> Mac 1.0.6 已完成本地签名，未经 Apple Developer ID 签名或公证。Windows 1.0.5 尚未签名。操作系统可能阻止打开。若提示「已损坏」，请停止运行并核对校验值，勿关闭系统防护。参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445) 和[隐私说明](#隐私与屏幕分享)。
 
-[版本说明](https://github.com/PBS888/zouzhi-paws/releases/tag/v1.0.5) · [SHA-256 校验值](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/SHA256SUMS.txt) · [第三方许可声明](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ThirdPartyNotices.zip)
+[Mac 发布说明](https://github.com/PBS888/zouzhi-paws/releases/tag/v1.0.6) · [Mac 校验值](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.6/SHA256SUMS-macOS.txt) · [Windows 发布说明](https://github.com/PBS888/zouzhi-paws/releases/tag/v1.0.5) · [Windows 校验值](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/SHA256SUMS.txt) · [第三方许可声明](https://github.com/PBS888/zouzhi-paws/releases/download/v1.0.5/ThirdPartyNotices.zip)
 
 **Windows 卸载**　从系统托盘退出桌宠，然后删除 `%LOCALAPPDATA%\Programs\ZouzhiTravel\ZouzhiTravel.exe`。如需一并清除偏好、统计和头像缓存，可另行删除 `%LOCALAPPDATA%\ZouzhiTravel`。请先备份需要保留的数据。
 
@@ -102,6 +102,17 @@ if ($test.ExitCode) { throw "桌宠自测失败" }
 ```sh
 dotnet publish -c Release -r win-x64 --self-contained true -o out/win-x64
 ```
+
+### 在 Mac 上构建本地签名版
+
+在对应架构的干净 macOS 桌面会话中运行 [macOS 工作流](.github/workflows/macos.yml)。本地复现需要 Xcode 命令行工具、.NET 10 SDK 和 Python 3。脚本从 1.0.5 发布页下载并校验未变化的第三方许可声明，安装包写到 `out/mac/`。
+
+```sh
+python3 tools/mac.py "$(uname -m)"
+python3 tools/mac.py "$(uname -m)" --proof
+```
+
+第一条命令会解压并启动实际应用，检查首次授权窗口，验证资源改动会让签名失效。请在没有桌宠历史设置的测试账户运行。第二条使用模拟键盘事件，不需要授予输入监控权限。
 
 ## 作者与许可
 
